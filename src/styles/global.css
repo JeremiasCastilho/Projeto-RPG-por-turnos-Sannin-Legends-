@@ -23,32 +23,62 @@ h1 {
     font-family: verdana;
 }
 
-/* Estiliza o link utilizado para retornar ao menu principal. */
+
+/* Estilização do botão para voltar ao menu principal */
 .menu {
     display: block;
-    font-size: 20px;
-    margin: auto;
-    margin-bottom: 5px;
-    border-style: solid;
-    border-width: 3px;
-    width: 20%;
-    padding: 5px;
-    background-color: white;
-    border: 3px solid black;
+    width: 220px;
+    margin: 20px auto;
+    padding: 12px 20px;
+
+    background-color: #5b1d16;
+    border: 2px solid #c49a45;
+    border-radius: 8px;
+
+    color: #f5e6c8;
+    font-size: 16px;
+    font-weight: bold;
     text-align: center;
     text-decoration: none;
-    color: black;
-    padding: 5px 0px 5px 0px;
+
+    transition: all 0.3s ease;
 }
+
+/* Efeito visual ao passar o mouse sobre o botão */
+.menu:hover {
+    background-color: #8b3022;
+    border-color: #e4bd65;
+    color: white;
+    transform: scale(1.05);
+}
+
 
 /* Altera a cor de fundo do link quando o usuário passa o mouse. */
 .menu:hover{
-    background-color: #2cf1bc;
+    background-color: #8b3022;
+    border-color: #e4bd65;
+    color: #ffffff;
+    text-decoration: none;
+    transform: scale(1.05);
+}
+
+/* Mantém as cores ao clicar ou selecionar o botão */
+.menu:focus,
+.menu:active,
+.menu:visited {
+    color: #f5e6c8;
+    text-decoration: none;
+}
+
+/* Remove o contorno padrão e utiliza um destaque dourado */
+.menu:focus-visible {
+    outline: 2px solid #e4bd65;
+    outline-offset: 3px;
 }
 
 /* Mantém a cor preta do link mesmo depois de visitado. */
 .menu:visited{
-    color: black;
+    color: white;
 }
 
 /* Limita o tamanho máximo das imagens da página Sobre. */

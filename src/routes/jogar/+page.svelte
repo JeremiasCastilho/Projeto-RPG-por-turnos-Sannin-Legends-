@@ -22,7 +22,7 @@
                 cost: 1
             },
             {
-                name: "Fire Style",
+                name: "Fire Release: Dragon",
                 description: "Burn the opponent.",
                 damage: 20,
                 healing: 0,
@@ -77,15 +77,15 @@
 
         Orochimaru: [
             {
-                name: "Snake Attack",
+                name: "Snake Shadow",
                 description: "Attack with snakes.",
                 damage: 25,
                 healing: 0,
                 cost: 1
             },
             {
-                name: "Forbidden Jutsu",
-                description: "A dangerous technique.",
+                name: "Kusanagi",
+                description: "A dangerous technique with sword.",
                 damage: 35,
                 healing: 0,
                 cost: 2
