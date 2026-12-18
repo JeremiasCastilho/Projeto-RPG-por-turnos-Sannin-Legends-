@@ -3,6 +3,7 @@
     import Character from "$lib/components/Character.svelte";
     import CardBack from "$lib/components/CardBack.svelte";
     import { page } from '$app/stores';
+    import '../../styles/jogar.css';
 
     // Define os nomes dos personagens disponíveis.
     type DeckName = "Jiraiya" | "Tsunade" | "Orochimaru";
@@ -398,42 +399,69 @@
     }
 
     // Aplica as mesmas regras de cartas aos dois participantes.
-    function useCard(actor: Player, target: Player, index: number): string {
-        const card = actor.hand[index];
-        actor.chakra -= card.cost;
-        actor.usedCards = [...actor.usedCards, card];
-        actor.hand = actor.hand.filter((_, i) => i !== index);
-        const penalty = actor.curseDamage * card.cost;
-        actor.hp = Math.max(0, actor.hp - penalty);
-        let result = card.name + " (" + card.cost + " chakra)";
-        if (penalty > 0) result += " | Curse: -" + penalty + " HP";
-        // A maldição é aplicada antes dos efeitos da carta.
-        if (actor.hp === 0) return result + " | Effect cancelled";
-        const damage = Math.ceil(card.damage * actor.damageMultiplier * (100 - target.damageReduction) / 100);
-        const actualDamage = Math.min(target.hp, damage);
-        const actualHealing = Math.min(100 - actor.hp, card.healing);
-        const actualRecovery = Math.min(3 - actor.chakra, card.chakraRecovery ?? 0);
-        target.hp = Math.max(0, target.hp - damage);
-        actor.hp = Math.min(100, actor.hp + card.healing);
-        actor.chakra = Math.min(3, actor.chakra + (card.chakraRecovery ?? 0));
-        if (card.doubleDamage) actor.damageMultiplier = 2;
-        if (card.curseDamage) target.curseDamage = card.curseDamage;
-        if (card.chakraLimit !== undefined) target.chakraLimit = card.chakraLimit;
-        if (card.damageReduction) actor.damageReduction = card.damageReduction;
-        if (actor.drawPile.length > 0) {
-            actor.hand = [...actor.hand, actor.drawPile[0]];
-            actor.drawPile = actor.drawPile.slice(1);
-        }
-        if (actualDamage > 0) result += " | Damage: " + actualDamage;
-        if (actualHealing > 0) result += " | Heal: +" + actualHealing + " HP";
-        if (actualRecovery > 0) result += " | Chakra: +" + actualRecovery;
-        if (card.doubleDamage) result += " | Double damage this turn";
-        if (card.curseDamage) result += " | Curse: " + card.curseDamage + " HP per chakra next turn";
-        if (card.chakraLimit !== undefined) result += " | Next turn starts with at most " + card.chakraLimit + " chakra";
-        if (card.damageReduction) result += " | Protection: " + card.damageReduction + "% next opponent turn";
-        return result;
+   function useCard(actor: Player, target: Player, index: number): string {
+
+    // 1. Seleciona e consome a carta
+    const card = actor.hand[index];
+
+    actor.chakra -= card.cost;
+    actor.usedCards = [...actor.usedCards, card];
+    actor.hand = actor.hand.filter((_, i) => i !== index);
+
+    // 2. Aplica a penalidade da maldição
+    const penalty = actor.curseDamage * card.cost;
+    actor.hp = Math.max(0, actor.hp - penalty);
+
+    let result = card.name + " (" + card.cost + " chakra)";
+
+    if (penalty > 0) {
+        result += " | Curse: -" + penalty + " HP";
     }
 
+    // A maldição é aplicada antes dos efeitos da carta.
+    if (actor.hp === 0) {
+        return result + " | Effect cancelled";
+    }
+
+    // 3. Calcula os efeitos da carta
+    const damage = Math.ceil(
+        card.damage * actor.damageMultiplier * (100 - target.damageReduction) / 100
+    );
+
+    const actualDamage = Math.min(target.hp, damage);
+    const actualHealing = Math.min(100 - actor.hp, card.healing);
+    const actualRecovery = Math.min(3 - actor.chakra, card.chakraRecovery ?? 0);
+
+    // 4. Aplica dano, cura e recuperação de chakra
+    target.hp = Math.max(0, target.hp - damage);
+    actor.hp = Math.min(100, actor.hp + card.healing);
+    actor.chakra = Math.min(3, actor.chakra + (card.chakraRecovery ?? 0));
+
+    // 5. Aplica os efeitos especiais da carta
+    if (card.doubleDamage) actor.damageMultiplier = 2;
+    if (card.curseDamage) target.curseDamage = card.curseDamage;
+    if (card.chakraLimit !== undefined) target.chakraLimit = card.chakraLimit;
+    if (card.damageReduction) actor.damageReduction = card.damageReduction;
+
+    // 6. Compra uma nova carta, se houver cartas disponíveis
+    if (actor.drawPile.length > 0) {
+        actor.hand = [...actor.hand, actor.drawPile[0]];
+        actor.drawPile = actor.drawPile.slice(1);
+    }
+
+    // 7. Registra os efeitos realizados na mensagem
+    if (actualDamage > 0) result += " | Damage: " + actualDamage;
+    if (actualHealing > 0) result += " | Heal: +" + actualHealing + " HP";
+    if (actualRecovery > 0) result += " | Chakra: +" + actualRecovery;
+
+    if (card.doubleDamage) result += " | Double damage this turn";
+    if (card.curseDamage) result += " | Curse: " + card.curseDamage + " HP per chakra next turn";
+    if (card.chakraLimit !== undefined) result += " | Next turn starts with at most " + card.chakraLimit + " chakra";
+    if (card.damageReduction) result += " | Protection: " + card.damageReduction + "% next opponent turn";
+
+    // 8. Retorna o resumo da jogada
+    return result;
+}
     function checkDefeat(): void {
         if (player.hp === 0 || enemy.hp === 0) {
             gameOver = true;
@@ -637,62 +665,3 @@
     </div>
 
 </div>
-
-<style>
-    .legendary-effect { color: #f4d477; font-weight: bold; }
-    .battle-layout { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 800px) minmax(150px, 220px); grid-template-areas: "left center right"; gap: 20px; align-items: start; width: min(100%, 1280px); margin: 0 auto; padding: 16px; box-sizing: border-box; }
-    .battle-layout > .battle-container { grid-area: center; width: 100%; min-width: 0; box-sizing: border-box; margin: 0; }
-    .player-side { grid-area: left; } .enemy-side { grid-area: right; }
-    .side-panel { display: flex; flex-direction: column; align-items: center; gap: 12px; color: #efd6ac; text-align: center; min-width: 0; }
-    .side-panel h2, .side-panel h3 { margin: 0; color: #f0c479; overflow-wrap: anywhere; }
-    .side-card, .discard-button, .discard-list { background: #382318; border: 1px solid #b88642; border-radius: 8px; padding: 14px; box-sizing: border-box; width: 100%; }
-    .side-card { min-height: 210px; font-size: 13px; }
-    .empty-card { display: grid; place-items: center; border-style: dashed; }
-    .discard-button { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #f0c479; max-width: 160px; }
-    .discard-button span { font-size: 28px; font-weight: bold; }
-    .discard-button { cursor: pointer; } .discard-list { max-height: 220px; overflow: auto; font-size: 13px; text-align: left; } .discard-list div { padding: 6px 0; border-bottom: 1px solid #805b39; }
-    @media (max-width: 900px) { .battle-layout { grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-areas: "center center" "left right"; gap: 12px; } }
-
-    /* Layout compacto: apenas apresentação, sem alterar as regras. */
-    .battle-page { padding: 10px; align-items: flex-start; }
-    .battle-layout { width: min(100%, 1500px); grid-template-columns: minmax(130px, 180px) minmax(0, 1fr) minmax(130px, 180px); gap: 12px; padding: 4px; }
-    .battle-layout > .battle-container { max-width: none; padding: 14px; }
-    .battle-container h1 { margin: 0 0 12px; font-size: clamp(20px, 2.2vw, 30px); }
-    .battle-container h2 { margin: 8px 0; font-size: 18px; }
-    .battle-container p { margin: 5px 0; }
-    .battle-status { gap: 12px; margin: 0 0 10px; }
-    .fighter { display: grid; grid-template-columns: minmax(75px, 30%) minmax(0, 1fr); gap: 4px 10px; align-content: center; align-items: center; padding: 10px; min-width: 0; font-size: 13px; }
-    .fighter :global(.portrait) { grid-column: 1; grid-row: 1 / span 8; width: 100%; height: 132px; object-position: center 28%; }
-    .fighter h2, .fighter p, .fighter .health-bar { grid-column: 2; margin: 0; }
-    .fighter h2 { font-size: 16px; }
-    .health-bar { height: 12px; }
-    .card-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
-    .battle-container button { padding: 8px 12px; }
-    .battle-message p { white-space: pre-line; }
-    .battle-message { margin: 10px 0; padding: 8px; max-height: 72px; overflow: auto; font-size: 13px; }
-    .battle-container .menu { margin: 8px auto 0; padding: 8px 12px; font-size: 13px; }
-    .side-panel { gap: 8px; position: relative; }
-    .side-panel h2 { font-size: 18px; }
-    .side-panel h3 { font-size: 14px; }
-    .side-card { min-height: 145px; padding: 9px; font-size: 12px; }
-    .side-panel :global(.deck) { max-width: 110px; }
-    .discard-button { padding: 8px; gap: 3px; }
-    .discard-button span { font-size: 22px; }
-    .discard-list { position: absolute; top: 100%; z-index: 2; max-height: 160px; }
-    @media (min-width: 901px) and (max-height: 720px) {
-        .fighter :global(.portrait) { height: 105px; }
-        .battle-layout > .battle-container { padding: 9px; }
-        .battle-container h1 { margin-bottom: 6px; }
-        .battle-message { max-height: 48px; }
-        .side-panel :global(.deck) { max-width: 90px; }
-    }
-    @media (max-width: 900px) {
-        .battle-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "center center" "left right"; }
-        .discard-list { position: static; }
-    }
-    @media (max-width: 650px) {
-        .battle-status, .card-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .fighter { display: flex; flex-direction: column; }
-        .fighter :global(.portrait) { height: 100px; }
-    }
-</style>

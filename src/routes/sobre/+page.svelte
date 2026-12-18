@@ -70,16 +70,37 @@
             <!-- Cartão com o nome do segundo integrante. -->
             <article class="integrante">
                 <h3>Gabriel Ferreira</h3>
+
+                <a
+                    class="email-integrante"
+                    href="mailto:gfm7@discente.ifpe.edu.br"
+                >
+                    gfm7@discente.ifpe.edu.br
+                </a>
             </article>
 
             <!-- Cartão com o nome do terceiro integrante. -->
             <article class="integrante">
                 <h3>Icaro Pereira</h3>
+
+                 <a
+                    class="email-integrante"
+                    href="mailto:ips16@discente.ifpe.edu.br"
+                >
+                    ips16@discente.ifpe.edu.br
+                </a>
             </article>
 
             <!-- Cartão com o nome do quarto integrante. -->
             <article class="integrante">
                 <h3>Daniel Lopes</h3>
+
+                 <a
+                    class="email-integrante"
+                    href="mailto:dlc4@discente.ifpe.edu.br"
+                >
+                    dlc4@discente.ifpe.edu.br
+                </a>
             </article>
 
         </div>
